@@ -1,0 +1,5 @@
+data/*.bak
+tools/__pycache__/
+*.pyc
+.DS_Store
+
