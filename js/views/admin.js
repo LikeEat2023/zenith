@@ -4,6 +4,7 @@ import {
   saveGitHubConfig,
   clearGitHubConfig,
   hasGitHubReady,
+  isAdminAuthorized,
   testGitHubConnection,
   saveZenithData,
   uploadAssetFile,
@@ -44,6 +45,7 @@ function statusBannerHtml(ctx) {
         </div>
         <div class="admin-status-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="adm-export-json">Respaldo JSON</button>
+          <button type="button" class="btn btn-danger btn-sm" id="adm-lock-session">Cerrar sesión</button>
         </div>
       </div>
     `;
@@ -451,7 +453,53 @@ function renderPublishTab(ctx) {
   `;
 }
 
+function renderLockedGate() {
+  const gh = getGitHubConfig();
+  return `
+    <div class="container" style="max-width:600px;padding-top:56px;">
+      <div class="admin-form-card" style="border-top:3px solid var(--accent);">
+        <p class="eyebrow">ÁREA RESTRINGIDA · ZENITH</p>
+        <h1 class="page-title" style="font-size:26px;margin-bottom:10px;">ACCESO DE ADMINISTRADOR</h1>
+        <p style="color:var(--text-muted);font-size:14.5px;margin:0 0 18px 0;">
+          Ingresá un <strong>GitHub Fine-Grained Token</strong> con permiso de escritura sobre tu repositorio para desbloquear el panel editorial, o ejecutá <code>./iniciar-studio.sh</code> en tu computadora.
+        </p>
+        <form id="adm-gate-form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Usuario de GitHub</label>
+              <input type="text" name="owner" value="${escapeHtml(gh.owner || "LikeEat2023")}" required>
+            </div>
+            <div class="form-field">
+              <label>Repositorio</label>
+              <input type="text" name="repo" value="${escapeHtml(gh.repo || "zenith")}" required>
+            </div>
+            <div class="form-field">
+              <label>Rama</label>
+              <input type="text" name="branch" value="${escapeHtml(gh.branch || "main")}" required>
+            </div>
+            <div class="form-field">
+              <label>Subcarpeta (opcional)</label>
+              <input type="text" name="basePath" value="${escapeHtml(gh.basePath || "")}" placeholder="">
+            </div>
+            <div class="form-field full">
+              <label>Token de acceso (GitHub PAT)</label>
+              <input type="password" name="token" value="" placeholder="github_pat_..." required autocomplete="current-password">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Verificar y entrar</button>
+            <a href="#/" class="btn btn-ghost">Volver a la portada</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
 export function renderAdmin(data, ctx) {
+  if (!isAdminAuthorized(ctx.localStudio)) {
+    return renderLockedGate();
+  }
   return `
     <div class="container">
       <header class="section-header">
@@ -876,10 +924,11 @@ export function bindAdminEvents(root, data, ctx) {
       basePath: String(fd.get("basePath") || "").trim(),
       token: String(fd.get("token") || "").trim(),
     };
-    saveGitHubConfig(cfg);
+    saveGitHubConfig({ ...cfg, verified: false });
     try {
       const info = await testGitHubConnection(cfg);
-      ctx.toast(`Conectado a ${info.fullName} (escritura: ${info.push ? "OK" : "Sin permiso"})`, info.push ? "ok" : "err");
+      saveGitHubConfig({ ...cfg, verified: true });
+      ctx.toast(`Conectado a ${info.fullName} (escritura verificada)`, "ok");
       rerender();
     } catch (err) {
       ctx.toast(err.message, "err");
@@ -890,6 +939,35 @@ export function bindAdminEvents(root, data, ctx) {
     clearGitHubConfig();
     ctx.toast("Credenciales de GitHub eliminadas de este navegador", "ok");
     rerender();
+  });
+
+  root.querySelector("#adm-lock-session")?.addEventListener("click", () => {
+    clearGitHubConfig();
+    ctx.toast("Sesión de administrador cerrada", "ok");
+    rerender();
+  });
+
+  root.querySelector("#adm-gate-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const cfg = {
+      owner: String(fd.get("owner") || "").trim(),
+      repo: String(fd.get("repo") || "").trim(),
+      branch: String(fd.get("branch") || "main").trim(),
+      basePath: String(fd.get("basePath") || "").trim(),
+      token: String(fd.get("token") || "").trim(),
+      verified: false,
+    };
+    try {
+      ctx.toast("Verificando permisos en GitHub...");
+      const info = await testGitHubConnection(cfg);
+      saveGitHubConfig({ ...cfg, verified: true });
+      ctx.toast(`Acceso concedido (${info.fullName})`, "ok");
+      rerender();
+    } catch (err) {
+      clearGitHubConfig();
+      ctx.toast(err.message, "err");
+    }
   });
 }
 

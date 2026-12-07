@@ -31,7 +31,11 @@ export function clearGitHubConfig() {
 }
 
 export function hasGitHubReady(cfg = getGitHubConfig()) {
-  return Boolean(cfg.owner?.trim() && cfg.repo?.trim() && cfg.token?.trim());
+  return Boolean(cfg.owner?.trim() && cfg.repo?.trim() && cfg.token?.trim() && cfg.verified === true);
+}
+
+export function isAdminAuthorized(localStudio, cfg = getGitHubConfig()) {
+  return Boolean(localStudio || hasGitHubReady(cfg));
 }
 
 export async function detectLocalStudio() {
@@ -149,7 +153,11 @@ export async function testGitHubConnection(cfg) {
     throw new Error(`GitHub respondió ${res.status}. Verificá usuario, repositorio y permisos del token.`);
   }
   const repo = await res.json();
-  return { fullName: repo.full_name, push: Boolean(repo.permissions?.push), defaultBranch: repo.default_branch };
+  const push = Boolean(repo.permissions?.push);
+  if (!push) {
+    throw new Error(`El token no tiene permisos de escritura (Contents: Read & Write) sobre ${repo.full_name}.`);
+  }
+  return { fullName: repo.full_name, push, defaultBranch: repo.default_branch };
 }
 
 export async function saveZenithData(data, { localStudio, commitMessage = "Actualizar contenido de Zenith" } = {}) {
