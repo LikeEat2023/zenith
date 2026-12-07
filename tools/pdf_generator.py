@@ -259,6 +259,11 @@ def build_story_html(
     cover_path = site_dir / cover_rel if cover_rel else None
     cover_uri = image_to_data_uri(cover_path)
 
+    ending_rel = (story.get("endingImage") or "").lstrip("./")
+    ending_path = site_dir / ending_rel if ending_rel else None
+    ending_uri = image_to_data_uri(ending_path)
+    ending_caption = (story.get("endingCaption") or "").strip()
+
     body_html, chapters = parse_markdown_body(story.get("markdown") or "", theme["accent"])
     qr_svg = generate_qr_svg(playlist_url, theme["paper"]) if playlist_url else ""
 
@@ -314,6 +319,24 @@ def build_story_html(
         if cover_uri
         else ""
     )
+
+    ending_art_block = ""
+    if ending_uri:
+        cap_html = (
+            f'<figcaption class="ending-art-cap">{html.escape(ending_caption)}</figcaption>'
+            if ending_caption
+            else ""
+        )
+        ending_art_block = f"""
+        <figure class="ending-art-wrap">
+          <div class="ending-art-frame">
+            <div class="ending-art-inner">
+              <img src="{ending_uri}" alt="Ilustración final — {html.escape(title)}">
+            </div>
+          </div>
+          {cap_html}
+        </figure>
+        """
 
     colophon_playlist = (
         f' · Banda sonora sugerida: <a href="{html.escape(playlist_url)}">YouTube Playlist</a>'
@@ -893,9 +916,43 @@ def build_story_html(
       color: #161a1d;
     }}
 
+    .ending-art-wrap {{
+      margin: 18pt auto 14pt auto;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }}
+    .ending-art-frame {{
+      display: inline-block;
+      padding: 2.5mm;
+      background-color: #dce2e7;
+      border: 1pt solid {theme['accent']};
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }}
+    .ending-art-inner {{
+      border: 0.75pt solid #1c2228;
+      padding: 1.2mm;
+      background-color: #12161b;
+    }}
+    .ending-art-inner img {{
+      display: block;
+      width: auto;
+      max-width: 118mm;
+      max-height: 108mm;
+      height: auto;
+      margin: 0 auto;
+    }}
+    .ending-art-cap {{
+      margin-top: 7px;
+      font-style: italic;
+      font-size: 8.8pt;
+      color: #555c63;
+      text-align: center;
+    }}
+
     .colophon {{
-      margin-top: 24px;
-      padding: 16px 18px;
+      margin-top: 16px;
+      padding: 15px 18px;
       background-color: {theme['paper_card']};
       border-top: 2pt solid #1a1e23;
       border-bottom: 2pt solid {theme['accent']};
@@ -980,6 +1037,7 @@ def build_story_html(
 
   <main class="story-body">
     {body_html}
+    {ending_art_block}
     <footer class="colophon">
       {chapter_crest_svg(theme['accent'])}
       <p class="colophon-end">FIN DEL EXPEDIENTE #{html.escape(number)}</p>

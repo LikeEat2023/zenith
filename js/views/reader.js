@@ -91,6 +91,16 @@ export function renderReader(data, slug) {
 
       <article class="reader-article ${escapeHtml(savedFs)}" id="reader-article">
         ${html}
+        ${
+          story.endingImage
+            ? `
+          <figure class="reader-ending-art" data-lightbox="${escapeHtml(story.endingImage)}" data-caption="${escapeHtml(story.endingCaption || story.title)}">
+            <img src="${escapeHtml(story.endingImage)}" alt="Escena final — ${escapeHtml(story.title)}" loading="lazy">
+            ${story.endingCaption ? `<figcaption>${escapeHtml(story.endingCaption)}</figcaption>` : ""}
+          </figure>
+        `
+            : ""
+        }
       </article>
 
       <footer class="reader-footer-nav">

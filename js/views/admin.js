@@ -149,6 +149,18 @@ function renderStoriesTab(data, ctx) {
                 </div>
                 ${active.coverImage ? `<img src="${escapeHtml(active.coverImage)}" class="thumb-preview" alt="Portada">` : ""}
               </div>
+              <div class="form-field full">
+                <label>Imagen de cierre / epílogo (opcional)</label>
+                <div class="upload-row">
+                  <input type="text" name="endingImage" id="story-ending-input" value="${escapeHtml(active.endingImage || "")}" placeholder="./media/covers/...">
+                  <label class="file-btn">Subir imagen<input type="file" accept="image/*" id="story-ending-file"></label>
+                </div>
+                ${active.endingImage ? `<img src="${escapeHtml(active.endingImage)}" class="thumb-preview" alt="Imagen de cierre">` : ""}
+              </div>
+              <div class="form-field full">
+                <label>Pie de imagen de cierre (opcional)</label>
+                <input type="text" name="endingCaption" value="${escapeHtml(active.endingCaption || "")}" placeholder="Texto breve bajo la ilustración final...">
+              </div>
               <div class="form-field">
                 <label>Playlist de YouTube (opcional)</label>
                 <input type="url" name="playlistUrl" value="${escapeHtml(active.playlistUrl || "")}" placeholder="https://www.youtube.com/watch?v=...">
@@ -642,6 +654,7 @@ export function bindAdminEvents(root, data, ctx) {
     });
 
     wireFileUpload(root, "story-cover-file", "story-cover-input", "media/covers", ctx);
+    wireFileUpload(root, "story-ending-file", "story-ending-input", "media/covers", ctx);
     wireFileUpload(root, "story-pdf-file", "story-pdf-input", "pdfs", ctx);
 
     root.querySelector("#adm-toggle-preview")?.addEventListener("click", () => {
@@ -668,6 +681,8 @@ export function bindAdminEvents(root, data, ctx) {
         synopsis: String(fd.get("synopsis") || "").trim(),
         epigraph: String(fd.get("epigraph") || "").trim(),
         coverImage: String(fd.get("coverImage") || "").trim(),
+        endingImage: String(fd.get("endingImage") || "").trim(),
+        endingCaption: String(fd.get("endingCaption") || "").trim(),
         playlistUrl: String(fd.get("playlistUrl") || "").trim(),
         playlistNote: String(fd.get("playlistNote") || "").trim(),
         pdfPath: String(fd.get("pdfPath") || "").trim(),

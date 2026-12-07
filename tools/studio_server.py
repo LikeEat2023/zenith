@@ -120,9 +120,13 @@ class ZenithStudioHandler(SimpleHTTPRequestHandler):
                 if not isinstance(story, dict):
                     self.send_json({"error": "Faltan los datos del relato."}, 400)
                     return
-                slug = re.sub(r"[^a-z0-9_-]+", "-", (story.get("slug") or "relato").lower()).strip("-") or "relato"
-                num = re.sub(r"[^a-z0-9]+", "", str(story.get("number") or "00").lower())
-                pdf_name = f"historia_antologia_{num}_{slug}.pdf" if num else f"historia_{slug}.pdf"
+                existing_pdf = str(story.get("pdfPath") or "").strip()
+                if existing_pdf.startswith("./pdfs/") and existing_pdf.endswith(".pdf"):
+                    pdf_name = sanitize_filename(Path(existing_pdf).name)
+                else:
+                    slug = re.sub(r"[^a-z0-9_-]+", "-", (story.get("slug") or "relato").lower()).strip("-") or "relato"
+                    num = re.sub(r"[^a-z0-9]+", "", str(story.get("number") or "00").lower())
+                    pdf_name = f"historia_antologia_{num}_{slug}.pdf" if num else f"historia_{slug}.pdf"
                 out_pdf = SITE_DIR / "pdfs" / pdf_name
                 pdf_generator.render_story_pdf(story, SITE_DIR, out_pdf)
                 rel = "./" + out_pdf.relative_to(SITE_DIR).as_posix()

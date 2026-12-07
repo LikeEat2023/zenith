@@ -298,6 +298,30 @@
   font-size: 13px;
 }
 
+.reader-ending-art {
+  margin: 34px auto 8px;
+  max-width: 520px;
+  padding: 8px;
+  border: 1px solid var(--r-border);
+  background: var(--r-surface);
+  text-align: center;
+  cursor: zoom-in;
+}
+
+.reader-ending-art img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.reader-ending-art figcaption {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--r-muted);
+}
+
 .reader-footer-nav {
   max-width: 700px;
   margin: 34px auto 0;
