@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": 1,
-    "updatedAt": "2026-12-08T19:02:53.891Z"
+    "updatedAt": "2026-12-08T19:26:44.162Z"
   },
   "home": {
     "title": "ZENITH",
@@ -140,7 +140,8 @@
         "units": [
           {
             "name": "Caminantes fumigadores",
-            "description": "mecas arácnidos de seis patas con un abdomen blindado presurizado cargado de gas tóxico. Avanzan detrás de las oleadas de infantería y saturan trincheras, valles y selvas —donde la humedad mantiene el gas estancado durante días— antes del asalto principal."
+            "description": "mecas arácnidos de seis patas con un abdomen blindado presurizado cargado de gas tóxico. Avanzan detrás de las oleadas de infantería y saturan trincheras, valles y selvas —donde la humedad mantiene el gas estancado durante días— antes del asalto principal.",
+            "image": "undefined"
           },
           {
             "name": "Hunters",
