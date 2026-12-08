@@ -1,5 +1,28 @@
 import { escapeHtml } from "../markdown.js";
 
+function renderUnitItem(u, factionName) {
+  const caption = u.name ? `${u.name} — ${factionName}` : factionName;
+  if (u.image) {
+    return `
+      <li class="has-img">
+        <figure class="unit-thumb" data-lightbox="${escapeHtml(u.image)}" data-caption="${escapeHtml(caption)}">
+          <img src="${escapeHtml(u.image)}" alt="${escapeHtml(u.name || factionName)}" loading="lazy">
+        </figure>
+        <div class="unit-copy">
+          ${u.name ? `<strong>${escapeHtml(u.name)}</strong>` : ""}
+          <span>${escapeHtml(u.description)}</span>
+        </div>
+      </li>
+    `;
+  }
+  return `
+    <li>
+      ${u.name ? `<strong>${escapeHtml(u.name)}</strong>` : ""}
+      <span>${escapeHtml(u.description)}</span>
+    </li>
+  `;
+}
+
 function renderFactionCard(f) {
   return `
     <div class="faction-detail" style="--faction-color:${escapeHtml(f.accentColor || "#9e4429")}">
@@ -35,16 +58,7 @@ function renderFactionCard(f) {
             <h4 style="font-family:var(--font-display);font-size:19px;margin:0 0 10px 0;">Unidades y Máquinas de Guerra</h4>
             ${f.warMachineIntro ? `<p style="font-family:var(--font-serif);color:var(--text-muted);margin:0 0 12px 0;">${escapeHtml(f.warMachineIntro)}</p>` : ""}
             <ul class="units-list">
-              ${f.units
-                .map(
-                  (u) => `
-                <li>
-                  ${u.name ? `<strong>${escapeHtml(u.name)}</strong>` : ""}
-                  <span>${escapeHtml(u.description)}</span>
-                </li>
-              `
-                )
-                .join("")}
+              ${f.units.map((u) => renderUnitItem(u, f.name)).join("")}
             </ul>
             ${f.weakness ? `<div class="weakness-box"><strong>Vulnerabilidad operativa:</strong> ${escapeHtml(f.weakness)}</div>` : ""}
           </div>
@@ -123,16 +137,34 @@ function renderXiscarsCard(x) {
       ${
         x.units && x.units.length
           ? `
-        <div class="machines-section" style="grid-template-columns:1fr;">
+        <div class="machines-section" ${(x.extraImages || []).length ? "" : 'style="grid-template-columns:1fr;"'}>
           <div>
             <p class="eyebrow">DOCTRINA DE ESCASEZ EXTREMA</p>
             <h4 style="font-family:var(--font-display);font-size:19px;margin:0 0 10px 0;">Fuerzas del Arca</h4>
             ${x.warMachineIntro ? `<p style="font-family:var(--font-serif);color:var(--text-muted);margin:0 0 12px 0;">${escapeHtml(x.warMachineIntro)}</p>` : ""}
             <ul class="units-list">
-              ${x.units.map((u) => `<li>${u.name ? `<strong>${escapeHtml(u.name)}</strong>` : ""}<span>${escapeHtml(u.description)}</span></li>`).join("")}
+              ${x.units.map((u) => renderUnitItem(u, x.name || "Xiscars")).join("")}
             </ul>
             ${x.weakness ? `<div class="weakness-box"><strong>Debilidad estructural:</strong> ${escapeHtml(x.weakness)}</div>` : ""}
           </div>
+          ${
+            (x.extraImages || []).length
+              ? `
+            <div style="display:grid;gap:14px;">
+              ${x.extraImages
+                .map(
+                  (ex) => `
+                <figure class="art-frame" data-lightbox="${escapeHtml(ex.src)}" data-caption="${escapeHtml(ex.caption || x.name || "Xiscars")}">
+                  <img src="${escapeHtml(ex.src)}" alt="${escapeHtml(ex.caption || x.name || "Xiscars")}" loading="lazy">
+                  ${ex.caption ? `<figcaption>${escapeHtml(ex.caption)}</figcaption>` : ""}
+                </figure>
+              `
+                )
+                .join("")}
+            </div>
+          `
+              : ""
+          }
         </div>
       `
           : ""

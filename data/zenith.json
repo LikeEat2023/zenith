@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": 1,
-    "updatedAt": "2026-12-07T20:36:53.586Z"
+    "updatedAt": "2026-12-08T19:02:53.891Z"
   },
   "home": {
     "title": "ZENITH",
@@ -144,11 +144,13 @@
           },
           {
             "name": "Hunters",
-            "description": "caminantes más altos, angulosos y ágiles, decorados con la heráldica de la dinastía de su Reina. Equipados con cañones antitanque de cañón largo o armas automáticas pesadas, trepan barrancos y cruzan terrenos cubiertos de raíces para emboscar blindados enemigos."
+            "description": "caminantes más altos, angulosos y ágiles, decorados con la heráldica de la dinastía de su Reina. Equipados con cañones antitanque de cañón largo o armas automáticas pesadas, trepan barrancos y cruzan terrenos cubiertos de raíces para emboscar blindados enemigos.",
+            "image": "./media/lore/vesp-hunter.jpg"
           },
           {
             "name": "Escarabajos de mando y asedio",
-            "description": "hexápodos bajos de caparazón frontal muy grueso que abren brecha en líneas fortificadas, sirven de cobertura móvil para la infantería fanática y llevan puestos elevados para las Celadoras, desde donde dirigen la carga y vigilan cualquier intento de retirada."
+            "description": "hexápodos bajos de caparazón frontal muy grueso que abren brecha en líneas fortificadas, sirven de cobertura móvil para la infantería fanática y llevan puestos elevados para las Celadoras, desde donde dirigen la carga y vigilan cualquier intento de retirada.",
+            "image": "./media/lore/vesp-escarabajo.jpg"
           },
           {
             "name": "Oleadas de infantería y Guardia Real",
@@ -489,6 +491,16 @@
       "label": "Xiscars — Activos Lobotomizados",
       "path": "./media/lore/xiscars-activos.jpg",
       "category": "Facciones"
+    },
+    {
+      "label": "Hunter — Caminante antitanque Vesp",
+      "path": "./media/lore/vesp-hunter.jpg",
+      "category": "Máquinas de guerra"
+    },
+    {
+      "label": "Escarabajo de mando y asedio Vesp",
+      "path": "./media/lore/vesp-escarabajo.jpg",
+      "category": "Máquinas de guerra"
     }
   ]
 }

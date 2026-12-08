@@ -208,6 +208,77 @@ function renderStoriesTab(data, ctx) {
   `;
 }
 
+function renderUnitEditorCard(u = {}) {
+  const img = u.image || "";
+  return `
+    <div class="unit-editor-card" data-unit-card>
+      <div class="unit-editor-head">
+        <input type="text" data-unit-name value="${escapeHtml(u.name || "")}" placeholder="Nombre de la unidad o máquina (ej: Hunters)">
+        <button type="button" class="btn btn-danger btn-sm" data-unit-remove>Eliminar</button>
+      </div>
+      <textarea rows="2" data-unit-desc placeholder="Descripción táctica y rol en combate...">${escapeHtml(u.description || "")}</textarea>
+      <div class="unit-editor-img-row">
+        <div class="unit-editor-thumb" data-unit-thumb>
+          ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(u.name || "Unidad")}">` : `<span>Sin imagen</span>`}
+        </div>
+        <div class="upload-row">
+          <input type="text" data-unit-img value="${escapeHtml(img)}" placeholder="./media/lore/... (opcional)">
+          <label class="file-btn">Subir imagen<input type="file" accept="image/*" data-unit-file></label>
+          <button type="button" class="btn btn-ghost btn-sm" data-unit-clear-img title="Quitar imagen">✕</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderUnitsEditor(units, prefix) {
+  const list = Array.isArray(units) ? units : [];
+  return `
+    <div class="form-field full" data-units-editor="${escapeHtml(prefix)}">
+      <label>Unidades y Máquinas de Guerra (cada una puede tener su propia imagen)</label>
+      <div class="unit-editor-list" data-units-list>
+        ${list.map((u) => renderUnitEditorCard(u)).join("")}
+      </div>
+      <div style="margin-top:10px;">
+        <button type="button" class="btn btn-secondary btn-sm" data-unit-add>+ Agregar unidad / máquina</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderGalleryEditorItem(item) {
+  const src = typeof item === "string" ? item : item?.src || "";
+  const caption = typeof item === "string" ? "" : item?.caption || "";
+  return `
+    <div class="gallery-editor-item" data-gal-item>
+      <div class="gallery-editor-media">
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(caption || "Imagen")}">
+        <button type="button" class="gallery-editor-del" data-gal-del title="Quitar imagen">✕</button>
+      </div>
+      <div class="gallery-editor-meta">
+        <input type="hidden" data-gal-src value="${escapeHtml(src)}">
+        <input type="text" data-gal-caption value="${escapeHtml(caption)}" placeholder="Epígrafe / descripción (opcional)">
+      </div>
+    </div>
+  `;
+}
+
+function renderGalleryEditor(images, prefix, label, hint = "Podés seleccionar varias imágenes juntas desde tu computadora.") {
+  const list = Array.isArray(images) ? images : [];
+  return `
+    <div class="form-field full" data-gallery-editor="${escapeHtml(prefix)}">
+      <label>${escapeHtml(label)}</label>
+      <div class="gallery-editor-bar">
+        <label class="file-btn">+ Subir múltiples imágenes<input type="file" accept="image/*" multiple data-gal-files></label>
+        <span class="gallery-editor-hint">${escapeHtml(hint)}</span>
+      </div>
+      <div class="gallery-editor-grid" data-gal-grid>
+        ${list.map((item) => renderGalleryEditorItem(item)).join("")}
+      </div>
+    </div>
+  `;
+}
+
 function renderDevlogTab(data) {
   const logs = data.devlog || [];
   if (!state.logId && logs.length) state.logId = logs[0].id;
@@ -260,13 +331,14 @@ function renderDevlogTab(data) {
                 <textarea name="body" rows="6">${escapeHtml(active.body || "")}</textarea>
               </div>
               <div class="form-field full">
-                <label>Imagen / Arte conceptual adjunto</label>
+                <label>Imagen principal / Portada de la noticia</label>
                 <div class="upload-row">
                   <input type="text" name="image" id="log-img-input" value="${escapeHtml(active.image || "")}" placeholder="./media/uploads/...">
                   <label class="file-btn">Subir imagen<input type="file" accept="image/*" id="log-img-file"></label>
                 </div>
                 ${active.image ? `<img src="${escapeHtml(active.image)}" class="thumb-preview" alt="Imagen bitácora">` : ""}
               </div>
+              ${renderGalleryEditor(active.images, "log-gallery", "Galería adicional (múltiples imágenes)")}
               <div class="form-field full">
                 <label>Relato relacionado (opcional)</label>
                 <select name="relatedStorySlug">
@@ -329,18 +401,21 @@ function renderLoreTab(data) {
               <input type="text" name="portrait" id="fac-portrait-input" value="${escapeHtml(f.portrait || "")}">
               <label class="file-btn">Subir imagen<input type="file" accept="image/*" id="fac-portrait-file"></label>
             </div>
+            ${f.portrait ? `<img src="${escapeHtml(f.portrait)}" class="thumb-preview" alt="Retrato ${escapeHtml(f.name)}">` : ""}
           </div>
           <div class="form-field full">
-            <label>Ilustración de Máquinas de Guerra</label>
+            <label>Ilustración principal de Máquinas de Guerra</label>
             <div class="upload-row">
               <input type="text" name="warMachineImage" id="fac-machine-input" value="${escapeHtml(f.warMachineImage || "")}">
               <label class="file-btn">Subir imagen<input type="file" accept="image/*" id="fac-machine-file"></label>
             </div>
+            ${f.warMachineImage ? `<img src="${escapeHtml(f.warMachineImage)}" class="thumb-preview" alt="Máquinas ${escapeHtml(f.name)}">` : ""}
           </div>
+          ${renderGalleryEditor(f.extraImages, "fac-extra", "Galería adicional de máquinas y arte (múltiples imágenes)")}
           <div class="form-field full"><label>Descripción general (párrafos separados por línea en blanco)</label><textarea name="overview" rows="6">${escapeHtml((f.overview || []).join("\n\n"))}</textarea></div>
           <div class="form-field full"><label>Rasgos / Doctrina / Cultura (formato "Etiqueta: texto", uno por línea)</label><textarea name="traits" rows="5">${escapeHtml((f.traits || []).map((t) => (t.label ? `${t.label}: ${t.text}` : t.text)).join("\n"))}</textarea></div>
           <div class="form-field full"><label>Introducción de Máquinas de Guerra</label><textarea name="warMachineIntro" rows="2">${escapeHtml(f.warMachineIntro || "")}</textarea></div>
-          <div class="form-field full"><label>Unidades (formato "Nombre: descripción", una por línea)</label><textarea name="units" rows="6">${escapeHtml((f.units || []).map((u) => (u.name ? `${u.name}: ${u.description}` : u.description)).join("\n"))}</textarea></div>
+          ${renderUnitsEditor(f.units, "fac-units")}
           <div class="form-field full"><label>Vulnerabilidad operativa</label><textarea name="weakness" rows="2">${escapeHtml(f.weakness || "")}</textarea></div>
         </div>
         <div class="form-actions"><button type="submit" class="btn btn-primary">Guardar Facción</button></div>
@@ -350,10 +425,31 @@ function renderLoreTab(data) {
     const x = lore.xiscars || {};
     editorHtml = `
       <form id="adm-lore-xiscars">
-        <div class="form-field"><label>Epíteto</label><input type="text" name="epithet" value="${escapeHtml(x.epithet || "")}"></div>
-        <div class="form-field"><label>Cita testimonial</label><input type="text" name="quote" value="${escapeHtml(x.quote || "")}"></div>
-        <div class="form-field"><label>Archivo clasificado («¿Quiénes son realmente?», párrafos separados por línea en blanco)</label><textarea name="classified" rows="10">${escapeHtml((x.classified || []).join("\n\n"))}</textarea></div>
-        <div class="form-field"><label>Debilidad estructural</label><textarea name="weakness" rows="2">${escapeHtml(x.weakness || "")}</textarea></div>
+        <div class="form-grid">
+          <div class="form-field full"><label>Epíteto</label><input type="text" name="epithet" value="${escapeHtml(x.epithet || "")}"></div>
+          <div class="form-field full"><label>Cita testimonial</label><input type="text" name="quote" value="${escapeHtml(x.quote || "")}"></div>
+          <div class="form-field full">
+            <label>Retrato principal (Guardia Humana / Directorio)</label>
+            <div class="upload-row">
+              <input type="text" name="portrait" id="xis-portrait-input" value="${escapeHtml(x.portrait || "")}">
+              <label class="file-btn">Subir imagen<input type="file" accept="image/*" id="xis-portrait-file"></label>
+            </div>
+            ${x.portrait ? `<img src="${escapeHtml(x.portrait)}" class="thumb-preview" alt="Xiscars">` : ""}
+          </div>
+          <div class="form-field full">
+            <label>Ilustración de Activos Lobotomizados</label>
+            <div class="upload-row">
+              <input type="text" name="activosImage" id="xis-activos-input" value="${escapeHtml(x.activosImage || "")}">
+              <label class="file-btn">Subir imagen<input type="file" accept="image/*" id="xis-activos-file"></label>
+            </div>
+            ${x.activosImage ? `<img src="${escapeHtml(x.activosImage)}" class="thumb-preview" alt="Activos">` : ""}
+          </div>
+          ${renderGalleryEditor(x.extraImages, "xis-extra", "Galería adicional del Arca (múltiples imágenes)")}
+          <div class="form-field full"><label>Archivo clasificado («¿Quiénes son realmente?», párrafos separados por línea en blanco)</label><textarea name="classified" rows="10">${escapeHtml((x.classified || []).join("\n\n"))}</textarea></div>
+          <div class="form-field full"><label>Introducción de Fuerzas del Arca</label><textarea name="warMachineIntro" rows="2">${escapeHtml(x.warMachineIntro || "")}</textarea></div>
+          ${renderUnitsEditor(x.units, "xis-units")}
+          <div class="form-field full"><label>Debilidad estructural</label><textarea name="weakness" rows="2">${escapeHtml(x.weakness || "")}</textarea></div>
+        </div>
         <div class="form-actions"><button type="submit" class="btn btn-primary">Guardar Xiscars</button></div>
       </form>
     `;
@@ -563,6 +659,128 @@ function wireFileUpload(root, fileInputId, targetInputId, folder, ctx) {
   });
 }
 
+function bindUnitCardEvents(card, folder, ctx) {
+  const imgInput = card.querySelector("[data-unit-img]");
+  const thumb = card.querySelector("[data-unit-thumb]");
+  const fileInput = card.querySelector("[data-unit-file]");
+
+  const syncThumb = () => {
+    const val = (imgInput?.value || "").trim();
+    if (thumb) {
+      thumb.innerHTML = val ? `<img src="${escapeHtml(val)}" alt="Unidad">` : `<span>Sin imagen</span>`;
+    }
+  };
+
+  imgInput?.addEventListener("input", syncThumb);
+
+  card.querySelector("[data-unit-clear-img]")?.addEventListener("click", () => {
+    if (imgInput) imgInput.value = "";
+    syncThumb();
+  });
+
+  card.querySelector("[data-unit-remove]")?.addEventListener("click", () => {
+    card.remove();
+  });
+
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      ctx.toast(`Subiendo ${file.name}...`);
+      const out = await uploadAssetFile(file, folder, { localStudio: ctx.localStudio });
+      if (imgInput) imgInput.value = out.path;
+      syncThumb();
+      ctx.toast(`Imagen subida: ${out.path}`, "ok");
+    } catch (err) {
+      ctx.toast(err.message, "err");
+    } finally {
+      fileInput.value = "";
+    }
+  });
+}
+
+function bindUnitsEditor(root, prefix, folder, ctx) {
+  const host = root.querySelector(`[data-units-editor="${prefix}"]`);
+  if (!host) return;
+  const list = host.querySelector("[data-units-list]");
+  list.querySelectorAll("[data-unit-card]").forEach((card) => bindUnitCardEvents(card, folder, ctx));
+
+  host.querySelector("[data-unit-add]")?.addEventListener("click", () => {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = renderUnitEditorCard({});
+    const card = wrap.firstElementChild;
+    list.appendChild(card);
+    bindUnitCardEvents(card, folder, ctx);
+    card.querySelector("[data-unit-name]")?.focus();
+  });
+}
+
+function readUnitsFromEditor(root, prefix) {
+  const host = root.querySelector(`[data-units-editor="${prefix}"]`);
+  if (!host) return [];
+  return Array.from(host.querySelectorAll("[data-unit-card]"))
+    .map((card) => {
+      const name = (card.querySelector("[data-unit-name]")?.value || "").trim();
+      const description = (card.querySelector("[data-unit-desc]")?.value || "").trim();
+      const image = (card.querySelector("[data-unit-img]")?.value || "").trim();
+      const unit = { name, description };
+      if (image) unit.image = image;
+      return unit;
+    })
+    .filter((u) => u.name || u.description || u.image);
+}
+
+function bindGalleryEditor(root, prefix, folder, ctx) {
+  const host = root.querySelector(`[data-gallery-editor="${prefix}"]`);
+  if (!host) return;
+  const grid = host.querySelector("[data-gal-grid]");
+  const fileInput = host.querySelector("[data-gal-files]");
+
+  const bindItem = (item) => {
+    item.querySelector("[data-gal-del]")?.addEventListener("click", () => item.remove());
+  };
+
+  grid.querySelectorAll("[data-gal-item]").forEach(bindItem);
+
+  fileInput?.addEventListener("change", async () => {
+    const files = Array.from(fileInput.files || []);
+    if (!files.length) return;
+    let uploaded = 0;
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        ctx.toast(`Subiendo imagen ${i + 1} de ${files.length}: ${file.name}...`);
+        const out = await uploadAssetFile(file, folder, { localStudio: ctx.localStudio });
+        const wrap = document.createElement("div");
+        wrap.innerHTML = renderGalleryEditorItem({ src: out.path, caption: "" });
+        const item = wrap.firstElementChild;
+        grid.appendChild(item);
+        bindItem(item);
+        uploaded++;
+      }
+      ctx.toast(
+        uploaded === 1 ? "1 imagen agregada a la galería" : `${uploaded} imágenes agregadas a la galería`,
+        "ok"
+      );
+    } catch (err) {
+      ctx.toast(err.message, "err");
+    } finally {
+      fileInput.value = "";
+    }
+  });
+}
+
+function readGalleryFromEditor(root, prefix) {
+  const host = root.querySelector(`[data-gallery-editor="${prefix}"]`);
+  if (!host) return [];
+  return Array.from(host.querySelectorAll("[data-gal-item]"))
+    .map((item) => ({
+      src: (item.querySelector("[data-gal-src]")?.value || "").trim(),
+      caption: (item.querySelector("[data-gal-caption]")?.value || "").trim(),
+    }))
+    .filter((x) => x.src);
+}
+
 function parseLabeledLines(text, keyA, keyB) {
   return String(text)
     .split(/\r?\n/)
@@ -765,6 +983,7 @@ export function bindAdminEvents(root, data, ctx) {
   if (logForm) {
     const active = data.devlog.find((l) => l.id === state.logId);
     wireFileUpload(root, "log-img-file", "log-img-input", "media/uploads", ctx);
+    bindGalleryEditor(root, "log-gallery", "media/uploads", ctx);
 
     logForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -776,6 +995,7 @@ export function bindAdminEvents(root, data, ctx) {
         summary: String(fd.get("summary") || "").trim(),
         body: String(fd.get("body") || "").trim(),
         image: String(fd.get("image") || "").trim(),
+        images: readGalleryFromEditor(root, "log-gallery"),
         relatedStorySlug: String(fd.get("relatedStorySlug") || ""),
       });
       try {
@@ -835,6 +1055,8 @@ export function bindAdminEvents(root, data, ctx) {
   if (facForm) {
     wireFileUpload(root, "fac-portrait-file", "fac-portrait-input", "media/lore", ctx);
     wireFileUpload(root, "fac-machine-file", "fac-machine-input", "media/lore", ctx);
+    bindGalleryEditor(root, "fac-extra", "media/lore", ctx);
+    bindUnitsEditor(root, "fac-units", "media/lore", ctx);
     facForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = data.lore.factions.find((x) => x.id === facForm.dataset.fid);
@@ -845,37 +1067,52 @@ export function bindAdminEvents(root, data, ctx) {
         shortSummary: String(fd.get("shortSummary") || "").trim(),
         portrait: String(fd.get("portrait") || "").trim(),
         warMachineImage: String(fd.get("warMachineImage") || "").trim(),
+        extraImages: readGalleryFromEditor(root, "fac-extra"),
         overview: splitParas(fd.get("overview")),
         traits: parseLabeledLines(fd.get("traits"), "label", "text"),
         warMachineIntro: String(fd.get("warMachineIntro") || "").trim(),
-        units: parseLabeledLines(fd.get("units"), "name", "description"),
+        units: readUnitsFromEditor(root, "fac-units"),
         weakness: String(fd.get("weakness") || "").trim(),
       });
       try {
         const out = await saveZenithData(data, { localStudio: ctx.localStudio, commitMessage: `Actualizar lore: ${f.name}` });
         ctx.toast(out.message, "ok");
+        rerender();
       } catch (err) {
         ctx.toast(err.message, "err");
       }
     });
   }
 
-  root.querySelector("#adm-lore-xiscars")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    Object.assign(data.lore.xiscars, {
-      epithet: String(fd.get("epithet") || "").trim(),
-      quote: String(fd.get("quote") || "").trim(),
-      classified: splitParas(fd.get("classified")),
-      weakness: String(fd.get("weakness") || "").trim(),
+  const xisForm = root.querySelector("#adm-lore-xiscars");
+  if (xisForm) {
+    wireFileUpload(root, "xis-portrait-file", "xis-portrait-input", "media/lore", ctx);
+    wireFileUpload(root, "xis-activos-file", "xis-activos-input", "media/lore", ctx);
+    bindGalleryEditor(root, "xis-extra", "media/lore", ctx);
+    bindUnitsEditor(root, "xis-units", "media/lore", ctx);
+    xisForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(xisForm);
+      Object.assign(data.lore.xiscars, {
+        epithet: String(fd.get("epithet") || "").trim(),
+        quote: String(fd.get("quote") || "").trim(),
+        portrait: String(fd.get("portrait") || "").trim(),
+        activosImage: String(fd.get("activosImage") || "").trim(),
+        extraImages: readGalleryFromEditor(root, "xis-extra"),
+        classified: splitParas(fd.get("classified")),
+        warMachineIntro: String(fd.get("warMachineIntro") || "").trim(),
+        units: readUnitsFromEditor(root, "xis-units"),
+        weakness: String(fd.get("weakness") || "").trim(),
+      });
+      try {
+        const out = await saveZenithData(data, { localStudio: ctx.localStudio, commitMessage: "Actualizar lore de Xiscars" });
+        ctx.toast(out.message, "ok");
+        rerender();
+      } catch (err) {
+        ctx.toast(err.message, "err");
+      }
     });
-    try {
-      const out = await saveZenithData(data, { localStudio: ctx.localStudio, commitMessage: "Actualizar lore de Xiscars" });
-      ctx.toast(out.message, "ok");
-    } catch (err) {
-      ctx.toast(err.message, "err");
-    }
-  });
+  }
 
   root.querySelector("#adm-lore-geo")?.addEventListener("submit", async (e) => {
     e.preventDefault();

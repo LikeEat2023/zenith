@@ -784,6 +784,41 @@ a:hover {
   padding: 11px 14px;
   font-size: 14px;
   color: #cec6b8;
+  border-radius: var(--radius);
+}
+
+.units-list li.has-img {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 10px;
+}
+
+.unit-thumb {
+  margin: 0;
+  border: 1px solid var(--border-warm);
+  background: #0c0f13;
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: zoom-in;
+  aspect-ratio: 16 / 10;
+}
+
+.unit-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.unit-thumb:hover img {
+  transform: scale(1.04);
+}
+
+.unit-copy {
+  min-width: 0;
 }
 
 .units-list li strong {
@@ -791,6 +826,12 @@ a:hover {
   display: block;
   margin-bottom: 3px;
   font-size: 13.5px;
+}
+
+@media (max-width: 640px) {
+  .units-list li.has-img {
+    grid-template-columns: 1fr;
+  }
 }
 
 .weakness-box {
@@ -945,6 +986,37 @@ a:hover {
   font-family: var(--font-serif);
   color: #cfc7b9;
   font-size: 14.8px;
+}
+
+.devlog-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.devlog-gallery figure {
+  margin: 0;
+  border: 1px solid var(--border-warm);
+  background: #0c0f13;
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.devlog-gallery img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.devlog-gallery figcaption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  padding: 5px 7px;
+  text-align: center;
 }
 
 /* ==================== FOOTER, LIGHTBOX, TOASTS ==================== */

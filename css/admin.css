@@ -258,9 +258,143 @@
   margin: 0 0 16px 0;
 }
 
+/* ==================== MULTI-IMAGE & UNIT EDITORS ==================== */
+.unit-editor-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.unit-editor-card {
+  background: rgba(14, 17, 21, 0.6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.unit-editor-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.unit-editor-head input[type="text"] {
+  flex: 1;
+  font-weight: 600;
+}
+
+.unit-editor-img-row {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.unit-editor-thumb {
+  width: 112px;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius);
+  background: #0c0f13;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.unit-editor-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.gallery-editor-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.gallery-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.gallery-editor-item {
+  background: rgba(14, 17, 21, 0.65);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.gallery-editor-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0c0f13;
+}
+
+.gallery-editor-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-editor-del {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+  border: 1px solid rgba(196, 56, 56, 0.7);
+  background: rgba(18, 12, 14, 0.88);
+  color: #f3a4a4;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gallery-editor-del:hover {
+  background: rgba(196, 56, 56, 0.85);
+  color: #fff;
+}
+
+.gallery-editor-meta {
+  padding: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.gallery-editor-meta input[type="text"] {
+  font-size: 12.5px;
+  padding: 6px 8px;
+}
+
 @media (max-width: 860px) {
   .admin-split,
   .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .unit-editor-img-row {
     grid-template-columns: 1fr;
   }
 }

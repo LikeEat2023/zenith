@@ -50,6 +50,27 @@ export function renderDevlog(data, activeTag = "all") {
               ${item.summary ? `<p style="color:var(--text);font-weight:600;">${escapeHtml(item.summary)}</p>` : ""}
               ${item.body ? renderSimpleMarkdown(item.body) : ""}
               ${
+                Array.isArray(item.images) && item.images.length
+                  ? `
+                <div class="devlog-gallery">
+                  ${item.images
+                    .map((img) => {
+                      const src = typeof img === "string" ? img : img.src;
+                      const cap = typeof img === "string" ? item.title : img.caption || item.title;
+                      if (!src) return "";
+                      return `
+                        <figure data-lightbox="${escapeHtml(src)}" data-caption="${escapeHtml(cap)}">
+                          <img src="${escapeHtml(src)}" alt="${escapeHtml(cap)}" loading="lazy">
+                          ${typeof img !== "string" && img.caption ? `<figcaption>${escapeHtml(img.caption)}</figcaption>` : ""}
+                        </figure>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              `
+                  : ""
+              }
+              ${
                 item.relatedStorySlug
                   ? `<div style="margin-top:6px;"><a class="btn btn-secondary btn-sm" href="#/relato/${encodeURIComponent(item.relatedStorySlug)}">Leer relato relacionado →</a></div>`
                   : ""
